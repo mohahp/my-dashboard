@@ -1,0 +1,1151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Opofinance — Support Agent Dashboard</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --navy:        #0d1b2e;
+      --navy-light:  #122039;
+      --navy-hover:  #1a2f50;
+      --accent:      #1a73e8;
+      --accent-dim:  #1558b0;
+      --green:       #22c55e;
+      --amber:       #f59e0b;
+      --rose:        #ef4444;
+      --text-muted:  #94a3b8;
+      --border:      #e2e8f0;
+      --card-bg:     #ffffff;
+      --page-bg:     #f1f5f9;
+      --radius:      12px;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: var(--page-bg);
+      color: #1e293b;
+      min-height: 100vh;
+    }
+
+    /* ─── LOGIN ─────────────────────────────────────────── */
+    #login-screen {
+      display: flex;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0d1b2e 0%, #1a2f50 50%, #0f2744 100%);
+    }
+
+    .login-brand {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 48px;
+      color: white;
+    }
+
+    .login-brand .logo-wrap {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .login-brand .logo-icon {
+      width: 52px;
+      height: 52px;
+      background: var(--accent);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .login-brand .logo-icon svg { width: 28px; height: 28px; fill: white; }
+
+    .login-brand h1 {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+    }
+
+    .login-brand h1 span { color: #60a5fa; }
+
+    .login-brand p.tagline {
+      font-size: 15px;
+      color: #94a3b8;
+      max-width: 340px;
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    .login-brand .stats-row {
+      display: flex;
+      gap: 40px;
+      margin-top: 48px;
+    }
+
+    .login-brand .stat { text-align: center; }
+    .login-brand .stat strong { display: block; font-size: 26px; font-weight: 700; color: #60a5fa; }
+    .login-brand .stat span  { font-size: 12px; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px; }
+
+    .login-panel {
+      width: 440px;
+      background: white;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 56px 48px;
+    }
+
+    .login-panel h2 { font-size: 22px; font-weight: 700; margin-bottom: 6px; }
+    .login-panel p.sub { font-size: 14px; color: #64748b; margin-bottom: 36px; }
+
+    .form-group { width: 100%; margin-bottom: 20px; }
+
+    .form-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #374151;
+      margin-bottom: 7px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1.5px solid #e2e8f0;
+      border-radius: 8px;
+      font-size: 14px;
+      color: #1e293b;
+      transition: border-color .2s, box-shadow .2s;
+      outline: none;
+    }
+
+    .form-group input:focus {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(26,115,232,.12);
+    }
+
+    .forgot {
+      display: block;
+      text-align: right;
+      font-size: 12px;
+      color: var(--accent);
+      text-decoration: none;
+      margin-top: -12px;
+      margin-bottom: 28px;
+    }
+
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .2s, transform .1s;
+    }
+
+    .btn-primary:hover  { background: var(--accent-dim); }
+    .btn-primary:active { transform: scale(.98); }
+
+    .login-footer {
+      margin-top: 24px;
+      font-size: 13px;
+      color: #64748b;
+    }
+
+    .login-footer a { color: var(--accent); text-decoration: none; font-weight: 600; }
+
+    .login-error {
+      display: none;
+      width: 100%;
+      padding: 10px 14px;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      font-size: 13px;
+      color: #dc2626;
+      margin-bottom: 16px;
+    }
+
+    /* ─── DASHBOARD ──────────────────────────────────────── */
+    #dashboard { display: none; min-height: 100vh; }
+
+    .layout { display: flex; min-height: 100vh; }
+
+    /* Sidebar */
+    .sidebar {
+      width: 240px;
+      background: var(--navy);
+      display: flex;
+      flex-direction: column;
+      position: fixed;
+      top: 0; left: 0; bottom: 0;
+      z-index: 100;
+    }
+
+    .sidebar-logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 24px 20px 20px;
+      border-bottom: 1px solid rgba(255,255,255,.07);
+    }
+
+    .sidebar-logo .icon {
+      width: 38px; height: 38px;
+      background: var(--accent);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .sidebar-logo .icon svg { width: 20px; height: 20px; fill: white; }
+
+    .sidebar-logo .brand { color: white; }
+    .sidebar-logo .brand strong { display: block; font-size: 15px; font-weight: 700; }
+    .sidebar-logo .brand span   { font-size: 11px; color: #64748b; text-transform: uppercase; letter-spacing: .6px; }
+
+    .sidebar-nav { flex: 1; padding: 16px 12px; overflow-y: auto; }
+
+    .nav-section-title {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      color: #475569;
+      padding: 12px 8px 6px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      color: #94a3b8;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background .15s, color .15s;
+      margin-bottom: 2px;
+      position: relative;
+    }
+
+    .nav-item:hover { background: var(--navy-hover); color: #e2e8f0; }
+
+    .nav-item.active {
+      background: var(--accent);
+      color: white;
+    }
+
+    .nav-item svg { width: 18px; height: 18px; flex-shrink: 0; }
+
+    .nav-badge {
+      margin-left: auto;
+      background: var(--rose);
+      color: white;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 20px;
+      line-height: 1.4;
+    }
+
+    .nav-item.active .nav-badge { background: rgba(255,255,255,.25); }
+
+    .sidebar-footer {
+      padding: 16px 12px;
+      border-top: 1px solid rgba(255,255,255,.07);
+    }
+
+    .agent-card {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background .15s;
+    }
+
+    .agent-card:hover { background: var(--navy-hover); }
+
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #1a73e8);
+      display: flex; align-items: center; justify-content: center;
+      color: white;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .agent-info { flex: 1; }
+    .agent-info strong { display: block; font-size: 13px; color: white; font-weight: 600; }
+    .agent-info span   { font-size: 11px; color: #64748b; }
+
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 0 2px rgba(34,197,94,.3);
+    }
+
+    /* Main content */
+    .main {
+      margin-left: 240px;
+      flex: 1;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Header */
+    .topbar {
+      height: 64px;
+      background: white;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      padding: 0 28px;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-title { font-size: 18px; font-weight: 700; flex: 1; }
+    .topbar-title span { color: #94a3b8; font-weight: 400; font-size: 14px; margin-left: 8px; }
+
+    .topbar-actions { display: flex; align-items: center; gap: 12px; }
+
+    .icon-btn {
+      width: 38px; height: 38px;
+      border-radius: 8px;
+      border: 1.5px solid var(--border);
+      background: white;
+      display: flex; align-items: center; justify-content: center;
+      cursor: pointer;
+      transition: background .15s;
+      position: relative;
+    }
+
+    .icon-btn:hover { background: #f8fafc; }
+    .icon-btn svg { width: 18px; height: 18px; color: #64748b; }
+
+    .notif-dot {
+      position: absolute;
+      top: 6px; right: 6px;
+      width: 8px; height: 8px;
+      background: var(--rose);
+      border-radius: 50%;
+      border: 2px solid white;
+    }
+
+    .topbar-agent {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 6px 12px 6px 8px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1.5px solid var(--border);
+      transition: background .15s;
+    }
+
+    .topbar-agent:hover { background: #f8fafc; }
+    .topbar-agent .name { font-size: 14px; font-weight: 600; }
+    .topbar-agent .role { font-size: 11px; color: #64748b; }
+
+    /* Content */
+    .content { padding: 28px; flex: 1; }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+    }
+
+    .page-header h2 { font-size: 20px; font-weight: 700; }
+    .page-header p  { font-size: 13px; color: #64748b; margin-top: 2px; }
+
+    .time-badge {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 13px;
+      color: #64748b;
+      background: white;
+      border: 1.5px solid var(--border);
+      padding: 7px 14px;
+      border-radius: 8px;
+    }
+
+    .time-badge svg { width: 14px; height: 14px; }
+
+    /* Metric cards */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 18px;
+      margin-bottom: 28px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 22px 24px;
+      border: 1px solid var(--border);
+      position: relative;
+      overflow: hidden;
+      transition: box-shadow .2s, transform .2s;
+    }
+
+    .card:hover {
+      box-shadow: 0 8px 30px rgba(0,0,0,.08);
+      transform: translateY(-2px);
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+    }
+
+    .card.blue::before   { background: var(--accent); }
+    .card.green::before  { background: var(--green); }
+    .card.amber::before  { background: var(--amber); }
+    .card.rose::before   { background: var(--rose); }
+
+    .card-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+
+    .card-label {
+      font-size: 12px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: #64748b;
+    }
+
+    .card-icon {
+      width: 40px; height: 40px;
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+    }
+
+    .card.blue  .card-icon { background: #eff6ff; }
+    .card.green .card-icon { background: #f0fdf4; }
+    .card.amber .card-icon { background: #fffbeb; }
+    .card.rose  .card-icon { background: #fef2f2; }
+
+    .card.blue  .card-icon svg { color: var(--accent); }
+    .card.green .card-icon svg { color: var(--green); }
+    .card.amber .card-icon svg { color: var(--amber); }
+    .card.rose  .card-icon svg { color: var(--rose); }
+
+    .card-icon svg { width: 20px; height: 20px; }
+
+    .card-value {
+      font-size: 36px;
+      font-weight: 800;
+      line-height: 1;
+      margin-bottom: 6px;
+      letter-spacing: -1px;
+    }
+
+    .card.blue  .card-value { color: var(--accent); }
+    .card.green .card-value { color: var(--green); }
+    .card.amber .card-value { color: var(--amber); }
+    .card.rose  .card-value { color: var(--rose); }
+
+    .card-sub {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .card-trend {
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 12px;
+      font-weight: 600;
+      margin-top: 10px;
+      padding: 3px 8px;
+      border-radius: 20px;
+    }
+
+    .trend-up   { background: #fef2f2; color: var(--rose); }
+    .trend-down { background: #f0fdf4; color: var(--green); }
+    .trend-same { background: #f8fafc; color: #64748b; }
+
+    .card-trend svg { width: 12px; height: 12px; }
+
+    /* Bottom section */
+    .bottom-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 18px;
+    }
+
+    .panel {
+      background: white;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 18px 22px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .panel-header h3 { font-size: 15px; font-weight: 700; }
+    .panel-header span { font-size: 12px; color: #64748b; }
+
+    .panel-link {
+      font-size: 12px;
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    /* Chat table */
+    .chat-table { width: 100%; border-collapse: collapse; }
+
+    .chat-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      color: #94a3b8;
+      padding: 12px 22px;
+      background: #f8fafc;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .chat-table td {
+      padding: 13px 22px;
+      font-size: 13px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+
+    .chat-table tr:last-child td { border-bottom: none; }
+    .chat-table tr:hover td { background: #f8fafc; }
+
+    .client-cell { display: flex; align-items: center; gap: 10px; }
+
+    .client-avatar {
+      width: 30px; height: 30px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .client-name { font-weight: 600; font-size: 13px; }
+    .client-id   { font-size: 11px; color: #94a3b8; }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 10px;
+      border-radius: 20px;
+      font-size: 11px;
+      font-weight: 600;
+    }
+
+    .status-pill::before {
+      content: '';
+      width: 6px; height: 6px;
+      border-radius: 50%;
+    }
+
+    .pill-live    { background: #f0fdf4; color: #16a34a; }
+    .pill-live::before    { background: var(--green); }
+    .pill-waiting { background: #fffbeb; color: #b45309; }
+    .pill-waiting::before { background: var(--amber); }
+    .pill-idle    { background: #f1f5f9; color: #64748b; }
+    .pill-idle::before    { background: #94a3b8; }
+
+    .topic-tag {
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    /* Queue panel */
+    .queue-list { padding: 0; list-style: none; }
+
+    .queue-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 14px 20px;
+      border-bottom: 1px solid #f1f5f9;
+      transition: background .15s;
+    }
+
+    .queue-item:last-child { border-bottom: none; }
+    .queue-item:hover { background: #f8fafc; }
+
+    .queue-num {
+      width: 24px; height: 24px;
+      border-radius: 6px;
+      background: #eff6ff;
+      color: var(--accent);
+      font-size: 11px;
+      font-weight: 800;
+      display: flex; align-items: center; justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .queue-name { font-size: 13px; font-weight: 600; flex: 1; }
+    .queue-wait { font-size: 11px; color: #94a3b8; }
+    .queue-wait.long { color: var(--rose); }
+
+    .accept-btn {
+      padding: 5px 12px;
+      background: var(--accent);
+      color: white;
+      border: none;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background .15s;
+    }
+
+    .accept-btn:hover { background: var(--accent-dim); }
+
+    /* Hidden pages placeholder */
+    .page-placeholder {
+      display: none;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex: 1;
+      color: #94a3b8;
+      gap: 16px;
+    }
+
+    .page-placeholder svg { width: 64px; height: 64px; opacity: .3; }
+    .page-placeholder p { font-size: 16px; }
+
+    #home-content, #chats-content, #tickets-content, #clients-content,
+    #escalations-content, #settings-content {
+      display: none;
+    }
+
+    #home-content { display: block; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════ LOGIN ═══════════════════════════ -->
+<div id="login-screen">
+  <div class="login-brand">
+    <div class="logo-wrap">
+      <div class="logo-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+      </div>
+      <h1>Opo<span>finance</span></h1>
+    </div>
+    <p class="tagline">Support Agent Portal — Real-time client assistance for forex trading operations.</p>
+    <div class="stats-row">
+      <div class="stat"><strong>24/7</strong><span>Support</span></div>
+      <div class="stat"><strong>98%</strong><span>CSAT</span></div>
+      <div class="stat"><strong>&lt;45s</strong><span>Avg. Reply</span></div>
+    </div>
+  </div>
+
+  <div class="login-panel">
+    <h2>Agent Sign In</h2>
+    <p class="sub">Access your support dashboard</p>
+
+    <div class="login-error" id="login-error">Invalid credentials. Please try again.</div>
+
+    <form id="login-form" onsubmit="handleLogin(event)">
+      <div class="form-group">
+        <label for="email">Email Address</label>
+        <input type="email" id="email" placeholder="agent@opofinance.com" required />
+      </div>
+      <div class="form-group">
+        <label for="password">Password</label>
+        <input type="password" id="password" placeholder="••••••••" required />
+      </div>
+      <a href="#" class="forgot">Forgot password?</a>
+      <button type="submit" class="btn-primary" id="login-btn">Sign In</button>
+    </form>
+
+    <p class="login-footer">
+      Don't have an account? <a href="#" onclick="alert('Please contact your supervisor to create an account.')">Sign Up</a>
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════ DASHBOARD ═══════════════════════════ -->
+<div id="dashboard">
+  <div class="layout">
+
+    <!-- ── Sidebar ── -->
+    <aside class="sidebar">
+      <div class="sidebar-logo">
+        <div class="icon">
+          <svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+        </div>
+        <div class="brand">
+          <strong>Opofinance</strong>
+          <span>Support Portal</span>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Main Menu</div>
+
+        <a class="nav-item active" id="nav-home" onclick="showPage('home')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          Home
+        </a>
+
+        <a class="nav-item" id="nav-chats" onclick="showPage('chats')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+          Live Chats
+          <span class="nav-badge">7</span>
+        </a>
+
+        <a class="nav-item" id="nav-tickets" onclick="showPage('tickets')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 10V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v4c1.1 0 2 .9 2 2s-.9 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2zm-2-1.46c-1.19.69-2 1.99-2 3.46s.81 2.77 2 3.46V18H4v-2.54c1.19-.69 2-1.99 2-3.46 0-1.48-.8-2.77-2-3.46V6h16v2.54z"/></svg>
+          Tickets
+          <span class="nav-badge">14</span>
+        </a>
+
+        <a class="nav-item" id="nav-clients" onclick="showPage('clients')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          Clients
+        </a>
+
+        <a class="nav-item" id="nav-escalations" onclick="showPage('escalations')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+          Escalations
+          <span class="nav-badge">3</span>
+        </a>
+
+        <div class="nav-section-title" style="margin-top:12px;">Account</div>
+
+        <a class="nav-item" id="nav-settings" onclick="showPage('settings')">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61 l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41 h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87 C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58 c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54 c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96 c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z M12,15.6c-1.98,0-3.6-1.62-3.6-3.6 s1.62-3.6,3.6-3.6s3.6,1.62,3.6,3.6S13.98,15.6,12,15.6z"/></svg>
+          Settings
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="agent-card">
+          <div class="avatar">M</div>
+          <div class="agent-info">
+            <strong>Moha</strong>
+            <span>Support Agent</span>
+          </div>
+          <div class="status-dot"></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- ── Main ── -->
+    <div class="main">
+
+      <!-- Topbar -->
+      <header class="topbar">
+        <div class="topbar-title">
+          Dashboard <span id="topbar-subtitle">Overview</span>
+        </div>
+        <div class="topbar-actions">
+          <!-- Search -->
+          <div class="icon-btn" title="Search">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          </div>
+          <!-- Notifications -->
+          <div class="icon-btn" title="Notifications">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+            <span class="notif-dot"></span>
+          </div>
+          <!-- Agent -->
+          <div class="topbar-agent">
+            <div class="avatar" style="width:30px;height:30px;font-size:12px;">M</div>
+            <div>
+              <div class="name">Moha</div>
+              <div class="role">Support Agent</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- ── Content area ── -->
+      <div class="content">
+
+        <!-- HOME PAGE -->
+        <div id="home-content">
+          <div class="page-header">
+            <div>
+              <h2>Good morning, Moha 👋</h2>
+              <p>Here's what's happening across your support queue today.</p>
+            </div>
+            <div class="time-badge">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span id="live-clock"></span>
+            </div>
+          </div>
+
+          <!-- Metric Cards -->
+          <div class="cards-grid">
+
+            <!-- Card 1: Active Live Chats -->
+            <div class="card blue">
+              <div class="card-header">
+                <div class="card-label">Active Live Chats</div>
+                <div class="card-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-2 12H6v-2h12v2zm0-3H6V9h12v2zm0-3H6V6h12v2z"/></svg>
+                </div>
+              </div>
+              <div class="card-value" id="chat-count">7</div>
+              <div class="card-sub">Active conversations right now</div>
+              <div class="card-trend trend-up">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 14l5-5 5 5z"/></svg>
+                +2 from 1 hour ago
+              </div>
+            </div>
+
+            <!-- Card 2: Avg Response Time -->
+            <div class="card green">
+              <div class="card-header">
+                <div class="card-label">Avg Response Time</div>
+                <div class="card-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.99 2C6.47 2 2 6.48 2 12s4.47 10 9.99 10C17.52 22 22 17.52 22 12S17.52 2 11.99 2zM12 20c-4.42 0-8-3.58-8-8s3.58-8 8-8 8 3.58 8 8-3.58 8-8 8zm.5-13H11v6l5.25 3.15.75-1.23-4.5-2.67V7z"/></svg>
+                </div>
+              </div>
+              <div class="card-value" id="response-time">38s</div>
+              <div class="card-sub">Average first-reply latency</div>
+              <div class="card-trend trend-down">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 10l5 5 5-5z"/></svg>
+                −6s vs yesterday
+              </div>
+            </div>
+
+            <!-- Card 3: Open Tickets -->
+            <div class="card amber">
+              <div class="card-header">
+                <div class="card-label">Open Tickets</div>
+                <div class="card-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M22 10V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v4c1.1 0 2 .9 2 2s-.9 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2zm-2-1.46c-1.19.69-2 1.99-2 3.46s.81 2.77 2 3.46V18H4v-2.54c1.19-.69 2-1.99 2-3.46 0-1.48-.8-2.77-2-3.46V6h16v2.54z"/></svg>
+                </div>
+              </div>
+              <div class="card-value" id="ticket-count">14</div>
+              <div class="card-sub">Awaiting resolution or reply</div>
+              <div class="card-trend trend-same">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M4 11h16v2H4z"/></svg>
+                No change from yesterday
+              </div>
+            </div>
+
+            <!-- Card 4: Escalations Today -->
+            <div class="card rose">
+              <div class="card-header">
+                <div class="card-label">Escalations Today</div>
+                <div class="card-icon">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+                </div>
+              </div>
+              <div class="card-value" id="escalation-count">3</div>
+              <div class="card-sub">Cases escalated to senior team</div>
+              <div class="card-trend trend-up">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 14l5-5 5 5z"/></svg>
+                +1 in the last hour
+              </div>
+            </div>
+
+          </div>
+
+          <!-- Bottom Section -->
+          <div class="bottom-grid">
+
+            <!-- Active Chats Table -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Active Live Chats</h3>
+                  <span>Updated just now</span>
+                </div>
+                <a href="#" class="panel-link" onclick="showPage('chats');return false;">View all →</a>
+              </div>
+              <table class="chat-table">
+                <thead>
+                  <tr>
+                    <th>Client</th>
+                    <th>Topic</th>
+                    <th>Wait</th>
+                    <th>Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td>
+                      <div class="client-cell">
+                        <div class="client-avatar" style="background:linear-gradient(135deg,#6366f1,#4f46e5);">AK</div>
+                        <div>
+                          <div class="client-name">Ahmed K.</div>
+                          <div class="client-id">#CLT-00421</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="topic-tag">Withdrawal</span></td>
+                    <td>0:42</td>
+                    <td><span class="status-pill pill-live">Live</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="client-cell">
+                        <div class="client-avatar" style="background:linear-gradient(135deg,#ec4899,#be185d);">SR</div>
+                        <div>
+                          <div class="client-name">Sara R.</div>
+                          <div class="client-id">#CLT-00398</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="topic-tag">KYC Docs</span></td>
+                    <td>1:17</td>
+                    <td><span class="status-pill pill-waiting">Waiting</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="client-cell">
+                        <div class="client-avatar" style="background:linear-gradient(135deg,#14b8a6,#0f766e);">MH</div>
+                        <div>
+                          <div class="client-name">Marco H.</div>
+                          <div class="client-id">#CLT-00507</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="topic-tag">Leverage</span></td>
+                    <td>0:08</td>
+                    <td><span class="status-pill pill-live">Live</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="client-cell">
+                        <div class="client-avatar" style="background:linear-gradient(135deg,#f59e0b,#b45309);">LN</div>
+                        <div>
+                          <div class="client-name">Lena N.</div>
+                          <div class="client-id">#CLT-00312</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="topic-tag">Account</span></td>
+                    <td>3:54</td>
+                    <td><span class="status-pill pill-idle">Idle</span></td>
+                  </tr>
+                  <tr>
+                    <td>
+                      <div class="client-cell">
+                        <div class="client-avatar" style="background:linear-gradient(135deg,#22c55e,#15803d);">DP</div>
+                        <div>
+                          <div class="client-name">David P.</div>
+                          <div class="client-id">#CLT-00560</div>
+                        </div>
+                      </div>
+                    </td>
+                    <td><span class="topic-tag">Deposit</span></td>
+                    <td>0:29</td>
+                    <td><span class="status-pill pill-live">Live</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Queue Panel -->
+            <div class="panel">
+              <div class="panel-header">
+                <div>
+                  <h3>Incoming Queue</h3>
+                  <span>4 waiting</span>
+                </div>
+              </div>
+              <ul class="queue-list">
+                <li class="queue-item">
+                  <div class="queue-num">1</div>
+                  <div>
+                    <div class="queue-name">James T.</div>
+                    <div class="queue-wait long">Waiting 4m 12s</div>
+                  </div>
+                  <button class="accept-btn">Accept</button>
+                </li>
+                <li class="queue-item">
+                  <div class="queue-num">2</div>
+                  <div>
+                    <div class="queue-name">Fatima A.</div>
+                    <div class="queue-wait">Waiting 2m 08s</div>
+                  </div>
+                  <button class="accept-btn">Accept</button>
+                </li>
+                <li class="queue-item">
+                  <div class="queue-num">3</div>
+                  <div>
+                    <div class="queue-name">Chen W.</div>
+                    <div class="queue-wait">Waiting 1m 31s</div>
+                  </div>
+                  <button class="accept-btn">Accept</button>
+                </li>
+                <li class="queue-item">
+                  <div class="queue-num">4</div>
+                  <div>
+                    <div class="queue-name">Yuki M.</div>
+                    <div class="queue-wait">Waiting 0m 47s</div>
+                  </div>
+                  <button class="accept-btn">Accept</button>
+                </li>
+              </ul>
+            </div>
+
+          </div>
+        </div><!-- /home-content -->
+
+        <!-- PLACEHOLDER PAGES -->
+        <div id="chats-content" style="display:none; flex-direction:column; align-items:center; justify-content:center; min-height:400px; color:#94a3b8; gap:12px;">
+          <svg viewBox="0 0 24 24" fill="currentColor" style="width:56px;height:56px;opacity:.25;"><path d="M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+          <p style="font-size:17px;font-weight:600;">Live Chats</p>
+          <p style="font-size:13px;">Full chat interface coming soon.</p>
+        </div>
+
+        <div id="tickets-content" style="display:none; flex-direction:column; align-items:center; justify-content:center; min-height:400px; color:#94a3b8; gap:12px;">
+          <svg viewBox="0 0 24 24" fill="currentColor" style="width:56px;height:56px;opacity:.25;"><path d="M22 10V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v4c1.1 0 2 .9 2 2s-.9 2-2 2v4c0 1.1.9 2 2 2h16c1.1 0 2-.9 2-2v-4c-1.1 0-2-.9-2-2s.9-2 2-2z"/></svg>
+          <p style="font-size:17px;font-weight:600;">Tickets</p>
+          <p style="font-size:13px;">Ticket management interface coming soon.</p>
+        </div>
+
+        <div id="clients-content" style="display:none; flex-direction:column; align-items:center; justify-content:center; min-height:400px; color:#94a3b8; gap:12px;">
+          <svg viewBox="0 0 24 24" fill="currentColor" style="width:56px;height:56px;opacity:.25;"><path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5z"/></svg>
+          <p style="font-size:17px;font-weight:600;">Clients</p>
+          <p style="font-size:13px;">Client directory coming soon.</p>
+        </div>
+
+        <div id="escalations-content" style="display:none; flex-direction:column; align-items:center; justify-content:center; min-height:400px; color:#94a3b8; gap:12px;">
+          <svg viewBox="0 0 24 24" fill="currentColor" style="width:56px;height:56px;opacity:.25;"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/></svg>
+          <p style="font-size:17px;font-weight:600;">Escalations</p>
+          <p style="font-size:13px;">Escalation tracker coming soon.</p>
+        </div>
+
+        <div id="settings-content" style="display:none; flex-direction:column; align-items:center; justify-content:center; min-height:400px; color:#94a3b8; gap:12px;">
+          <svg viewBox="0 0 24 24" fill="currentColor" style="width:56px;height:56px;opacity:.25;"><path d="M19.14,12.94c0.04-0.3,0.06-0.61,0.06-0.94c0-0.32-0.02-0.64-0.07-0.94l2.03-1.58c0.18-0.14,0.23-0.41,0.12-0.61l-1.92-3.32c-0.12-0.22-0.37-0.29-0.59-0.22l-2.39,0.96c-0.5-0.38-1.03-0.7-1.62-0.94L14.4,2.81c-0.04-0.24-0.24-0.41-0.48-0.41h-3.84c-0.24,0-0.43,0.17-0.47,0.41L9.25,5.35C8.66,5.59,8.12,5.92,7.63,6.29L5.24,5.33c-0.22-0.08-0.47,0-0.59,0.22L2.74,8.87C2.62,9.08,2.66,9.34,2.86,9.48l2.03,1.58C4.84,11.36,4.8,11.69,4.8,12s0.02,0.64,0.07,0.94l-2.03,1.58c-0.18,0.14-0.23,0.41-0.12,0.61l1.92,3.32c0.12,0.22,0.37,0.29,0.59,0.22l2.39-0.96c0.5,0.38,1.03,0.7,1.62,0.94l0.36,2.54c0.05,0.24,0.24,0.41,0.48,0.41h3.84c0.24,0,0.44-0.17,0.47-0.41l0.36-2.54c0.59-0.24,1.13-0.56,1.62-0.94l2.39,0.96c0.22,0.08,0.47,0,0.59-0.22l1.92-3.32c0.12-0.22,0.07-0.47-0.12-0.61L19.14,12.94z"/></svg>
+          <p style="font-size:17px;font-weight:600;">Settings</p>
+          <p style="font-size:13px;">Agent settings coming soon.</p>
+        </div>
+
+      </div><!-- /content -->
+    </div><!-- /main -->
+  </div><!-- /layout -->
+</div><!-- /dashboard -->
+
+<script>
+  // ─── Login ─────────────────────────────────────────────────────────────────
+  function handleLogin(e) {
+    e.preventDefault();
+    const btn = document.getElementById('login-btn');
+    const err = document.getElementById('login-error');
+    err.style.display = 'none';
+    btn.textContent = 'Signing in…';
+    btn.disabled = true;
+
+    setTimeout(() => {
+      document.getElementById('login-screen').style.display = 'none';
+      document.getElementById('dashboard').style.display = 'block';
+      startClock();
+      startSimulation();
+    }, 900);
+  }
+
+  // ─── Clock ─────────────────────────────────────────────────────────────────
+  function startClock() {
+    const el = document.getElementById('live-clock');
+    function tick() {
+      const now = new Date();
+      el.textContent = now.toLocaleTimeString('en-US', {
+        hour: '2-digit', minute: '2-digit', second: '2-digit'
+      }) + ' — ' + now.toLocaleDateString('en-US', {
+        weekday: 'short', month: 'short', day: 'numeric'
+      });
+    }
+    tick();
+    setInterval(tick, 1000);
+  }
+
+  // ─── Nav ───────────────────────────────────────────────────────────────────
+  const pages = ['home','chats','tickets','clients','escalations','settings'];
+  const subtitles = {
+    home: 'Overview',
+    chats: 'Live Chats',
+    tickets: 'Tickets',
+    clients: 'Clients',
+    escalations: 'Escalations',
+    settings: 'Settings'
+  };
+
+  function showPage(page) {
+    pages.forEach(p => {
+      const el = document.getElementById(p + '-content');
+      if (el) el.style.display = p === page ? 'flex' : 'none';
+      const nav = document.getElementById('nav-' + p);
+      if (nav) nav.classList.toggle('active', p === page);
+    });
+    if (page === 'home') {
+      document.getElementById('home-content').style.display = 'block';
+    }
+    document.getElementById('topbar-subtitle').textContent = subtitles[page] || '';
+  }
+
+  // ─── Simulated live data ────────────────────────────────────────────────────
+  function startSimulation() {
+    // Gently fluctuate metrics every few seconds
+    setInterval(() => {
+      const chatEl = document.getElementById('chat-count');
+      const respEl = document.getElementById('response-time');
+      const current = parseInt(chatEl.textContent);
+      const delta = Math.random() < .5 ? 0 : (Math.random() < .5 ? 1 : -1);
+      const newVal = Math.max(3, Math.min(12, current + delta));
+      chatEl.textContent = newVal;
+
+      const respCurrent = parseInt(respEl.textContent);
+      const respDelta = Math.floor(Math.random() * 5) - 2;
+      respEl.textContent = Math.max(20, Math.min(90, respCurrent + respDelta)) + 's';
+    }, 4000);
+  }
+</script>
+</body>
+</html>
